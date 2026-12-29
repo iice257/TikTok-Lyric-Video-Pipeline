@@ -1,0 +1,1218 @@
+/* VISUALICER Studio — Hardware-grade, theme-chameleon audio-reactive UI */
+/* Inherits all 16 VISUALICER dark & light CSS tokens cleanly. */
+
+:root {
+  --studio-spin: 0deg;
+  --studio-bass-scale: 1;
+  --studio-energy: 0;
+  --studio-kick: 0;
+}
+
+/* Proportional viewport-safe ring dimensions so ticks NEVER collide with header or title */
+.app.studio-ready {
+  --disc: clamp(154px, min(26vh, 33vw), 218px);
+  --radius: clamp(122px, min(20.5vh, 26vw), 172px);
+  --long: clamp(30px, min(5.4vh, 6.8vw), 46px);
+  --short: clamp(15px, min(2.7vh, 3.4vw), 23px);
+}
+
+/* Full-bleed reactive canvas & subtle analog grain behind the stage */
+.studio-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.studio-grain {
+  position: fixed;
+  inset: -40px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  transition: opacity 0.3s ease;
+}
+
+/* Hide onboarding edit-tip bubble so it never floats over Studio FX / Cinema */
+.app.studio-ready #editTip {
+  display: none !important;
+}
+
+/* Balanced vertical framing between top bar and floating bottom dock */
+.app.studio-ready .stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 78px 24px 148px !important;
+  transition: padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app.studio-ready .visual {
+  width: min(92vw, 660px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(12px, 2vh, 20px) !important;
+}
+
+.app.studio-ready .ring-wrap {
+  width: clamp(270px, min(46vh, 64vw), 396px) !important;
+  flex: none;
+}
+
+/* Dead-centered title & metadata block — fixes off-center title and stray right-hand timestamp */
+.app.studio-ready .info {
+  width: min(92vw, 640px) !important;
+  margin: 4px auto 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 5px !important;
+  min-height: 0 !important;
+}
+
+.app.studio-ready .info > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.app.studio-ready .title {
+  width: 100%;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: clamp(24px, 3.6vw, 34px) !important;
+  line-height: 1.15 !important;
+  min-height: 1.15em !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app.studio-ready .metadata-extra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--dim);
+  line-height: 1.3;
+}
+
+.app.studio-ready .metadata-extra:empty,
+.app.studio-ready .metadata-extra span:empty {
+  display: none;
+}
+
+/* Hide redundant floating #circleTime in Beats Mode (dock already shows exact times) */
+.app.studio-ready.beats-stage-mode #circleTime {
+  display: none !important;
+}
+
+.app.studio-ready:not(.beats-stage-mode) #circleTime {
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+/* Physical bass breath & smooth spin-up/coast-down inertia */
+.disc {
+  transform: scale(var(--studio-bass-scale, 1)) !important;
+  will-change: transform;
+  box-shadow:
+    0 18px 56px var(--shadow),
+    0 0 calc(28px + var(--studio-kick, 0) * 44px) color-mix(in srgb, var(--accent) calc(12% + var(--studio-energy, 0) * 24%), transparent) !important;
+}
+
+.artwork.spinning,
+.artwork.studio-physics-art {
+  animation: none !important;
+  transform: rotate(calc(var(--studio-spin, 0deg) + var(--jog, 0deg))) !important;
+  will-change: transform;
+}
+
+/* Subtle tick fade in canvas-heavy modes so reactive blades own the ring cleanly */
+.app[data-visual-mode="kinetic"] .tick,
+.app[data-visual-mode="liquid"] .tick,
+.app[data-visual-mode="scope"] .tick {
+  opacity: 0.2;
+  transition: opacity 0.35s ease;
+}
+.app[data-visual-mode="constellation"] .tick {
+  opacity: 0.26;
+}
+
+.app.beats-stage-mode .lyrics {
+  display: none !important;
+}
+
+/* Top action rail — matches Info / Edit exact vertical alignment & pill height */
+.studio-top-left,
+.studio-top-right-extra {
+  position: fixed;
+  top: 18px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-top-left {
+  left: 108px;
+}
+
+.studio-top-right-extra {
+  right: 112px;
+}
+
+.studio-pill {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 6px 20px var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.16s ease;
+}
+
+.studio-pill:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  transform: translateY(-1px);
+}
+
+.studio-pill.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.studio-pill svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.studio-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Live Studio Telemetry HUD pill */
+.studio-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.4s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+.studio-hud.hidden {
+  display: none !important;
+}
+
+.studio-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transform: scale(calc(0.85 + var(--studio-kick, 0) * 0.65));
+  transition: transform 0.08s linear;
+}
+
+.studio-hud-mode {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.studio-hud-mode:hover {
+  color: var(--accent);
+}
+
+.studio-hud-sep {
+  opacity: 0.35;
+}
+
+.studio-hud-fx {
+  color: var(--accent2);
+  font-weight: 600;
+}
+
+/* Cinema Auto-Hide Chrome when idle during playback */
+.app.cinema-idle .brand-title,
+.app.cinema-idle .fuzzy-title,
+.app.cinema-idle .info-toggle,
+.app.cinema-idle .edit-toggle,
+.app.cinema-idle .studio-top-left,
+.app.cinema-idle .studio-top-right-extra,
+.app.cinema-idle .studio-dock,
+.app.cinema-idle .studio-hud {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.app.cinema-idle .studio-dock {
+  transform: translate(-50%, 18px) !important;
+}
+
+.brand-title,
+.fuzzy-title,
+.info-toggle,
+.edit-toggle {
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hide legacy mini bar once Studio Dock takes over cleanly */
+.app.studio-ready #mini {
+  display: none !important;
+}
+
+/* Upgraded Floating Bottom Studio Dock */
+.studio-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 11;
+  width: min(960px, calc(100vw - 28px));
+  padding: 10px 15px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 16px 48px var(--shadow);
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.85fr) auto;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* On desktop, shift stage & dock cleanly when Crate drawer opens so NOTHING overlaps */
+@media (min-width: 1060px) {
+  .app.studio-ready.crate-open .stage {
+    padding-left: calc(392px + 24px) !important;
+  }
+  .app.studio-ready.crate-open .studio-dock {
+    left: calc(50% + 190px);
+    width: min(860px, calc(100vw - 412px));
+  }
+  .app.studio-ready.crate-open .brand-title,
+  .app.studio-ready.crate-open .fuzzy-title {
+    left: calc(50% + 190px) !important;
+  }
+}
+
+.app.ui-stage-3 .studio-dock,
+.app.ui-stage-2 .studio-top-left,
+.app.ui-stage-2 .studio-top-right-extra,
+.app.ui-stage-3 .studio-top-left,
+.app.ui-stage-3 .studio-top-right-extra {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dock-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dock-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex: none;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg2));
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transform: rotate(var(--studio-spin, 0deg));
+  will-change: transform;
+}
+
+.dock-meta {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.dock-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dock-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-sub {
+  font-size: 11px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-center {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dock-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dock-transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dock-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.dock-btn:hover {
+  background: var(--field);
+  color: var(--accent);
+}
+
+.dock-btn.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.dock-btn.play-main {
+  width: 34px;
+  height: 34px;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.dock-btn.play-main:hover {
+  background: var(--accent);
+  color: var(--bg);
+  filter: brightness(1.1);
+  transform: scale(1.05);
+}
+
+.dock-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-btn.play-main svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.dock-loop-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dock-micro {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.dock-micro:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.dock-micro.active {
+  color: var(--accent2);
+  border-color: var(--accent2);
+  background: color-mix(in srgb, var(--accent2) 14%, transparent);
+}
+
+.dock-wave-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock-time {
+  font-size: 11px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+}
+
+.waveform-wrap {
+  position: relative;
+  height: 34px;
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.waveform-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.waveform-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.dock-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-mode-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: border-color 0.16s, color 0.16s;
+}
+
+.dock-mode-btn svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.dock-mode-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dock-vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dock-vol {
+  width: 68px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Slide-Over Left Crate Drawer (100% Local) */
+.studio-crate {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(384px, 92vw);
+  z-index: 25;
+  background: color-mix(in srgb, var(--surface) 95%, var(--bg));
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  box-shadow: 24px 0 64px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-104%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-crate.open {
+  transform: translateX(0);
+}
+
+.crate-head {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.crate-head-title {
+  display: grid;
+  gap: 2px;
+}
+
+.crate-head-title strong {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.crate-head-title span {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.crate-sources {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+}
+
+.crate-source-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.crate-action-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+
+.crate-action-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.crate-action-btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--bg);
+}
+
+.crate-action-btn.primary:hover {
+  filter: brightness(1.08);
+  color: var(--bg);
+}
+
+.crate-action-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crate-reconnect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent2) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent2) 10%, transparent);
+  font-size: 12px;
+}
+
+.crate-reconnect button {
+  border: 0;
+  background: none;
+  color: var(--accent2);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+/* Guarantee [hidden] always wins over display:flex/inline-flex */
+.crate-reconnect[hidden],
+.studio-count[hidden],
+.crate-star[hidden],
+.dock-micro[hidden],
+.studio-hud-sep[hidden],
+.studio-hud-fx[hidden],
+#hudBpm[hidden],
+#localBeatsReloadBtn[hidden] {
+  display: none !important;
+}
+
+/* Crate Search + Filter + Sort */
+.crate-toolbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+}
+
+.crate-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crate-search {
+  flex: 1;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.crate-search:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.crate-sort {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.crate-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.crate-chip {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crate-chip.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+/* Crate Track List */
+.crate-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px 18px;
+  list-style: none;
+  margin: 0;
+}
+
+.crate-empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.crate-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 9px;
+  transition: background 0.14s ease;
+}
+
+.crate-row:hover {
+  background: var(--field);
+}
+
+.crate-row.active {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.crate-row-main {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 8px;
+  cursor: pointer;
+}
+
+.crate-idx {
+  font-size: 11px;
+  color: var(--dim);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.crate-row.active .crate-idx,
+.crate-row.active .crate-name {
+  color: var(--accent);
+}
+
+.crate-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 12px;
+}
+
+.crate-eq i {
+  width: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: eqBounce 0.75s ease-in-out infinite alternate;
+}
+
+.crate-eq i:nth-child(2) { animation-delay: 0.18s; }
+.crate-eq i:nth-child(3) { animation-delay: 0.36s; }
+.crate-eq.paused i { animation-play-state: paused; height: 4px !important; }
+
+@keyframes eqBounce {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+.crate-track-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.crate-name {
+  font-size: 13px;
+  font-weight: 580;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crate-sub {
+  font-size: 11px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crate-badge {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--dim);
+}
+
+.crate-dur {
+  font-size: 11px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.crate-star {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.crate-star:hover,
+.crate-star.starred {
+  color: var(--accent);
+}
+
+.crate-note-row {
+  padding: 0 10px 8px 36px;
+}
+
+.crate-note-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px dashed var(--border);
+  background: transparent;
+  color: var(--dim);
+  font-size: 11px;
+  padding: 3px 0;
+}
+
+.crate-note-input:focus {
+  outline: none;
+  color: var(--text);
+  border-bottom-color: var(--accent2);
+}
+
+/* FX & Visual Physics Rack Popover */
+.studio-fx {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  width: min(344px, calc(100vw - 32px));
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  z-index: 24;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 95%, var(--bg));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 18px 54px var(--shadow);
+  display: grid;
+  gap: 14px;
+}
+
+.studio-fx[hidden] {
+  display: none !important;
+}
+
+.fx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fx-head strong {
+  font-size: 13.5px;
+}
+
+.fx-section {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.fx-section:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.fx-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  font-weight: 650;
+}
+
+.fx-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.fx-mode-chip {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.fx-mode-chip:hover {
+  border-color: var(--accent);
+}
+
+.fx-mode-chip.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.fx-slider-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.fx-slider-row output {
+  text-align: right;
+  font-size: 11px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.fx-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Dropzone Overlay */
+.studio-drop-overlay {
+  position: fixed;
+  inset: 14px;
+  z-index: 40;
+  border-radius: 22px;
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.studio-drop-overlay.visible {
+  opacity: 1;
+}
+
+.studio-drop-copy {
+  text-align: center;
+  display: grid;
+  gap: 6px;
+}
+
+.studio-drop-copy strong {
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.studio-drop-copy span {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+/* Keyboard Shortcuts Overlay */
+.studio-keys-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.studio-keys-modal[hidden] {
+  display: none !important;
+}
+
+.studio-keys-card {
+  width: min(440px, 100%);
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 24px 64px var(--shadow);
+  display: grid;
+  gap: 12px;
+}
+
+.studio-keys-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  font-size: 12px;
+}
+
+.studio-key-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.studio-key-item kbd {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--accent);
+}
+
+/* Responsive adjustments */
+@media (max-width: 980px) {
+  .studio-top-left {
+    left: 16px;
+    top: 64px;
+  }
+  .studio-top-right-extra {
+    right: 16px;
+    top: 64px;
+  }
+  .app.studio-ready .stage {
+    padding-top: 114px !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .studio-dock {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .dock-now {
+    justify-content: space-between;
+  }
+  .dock-right {
+    justify-content: space-between;
+  }
+  .dock-vol-wrap {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .app.studio-ready .stage {
+    padding-bottom: 206px !important;
+  }
+}
