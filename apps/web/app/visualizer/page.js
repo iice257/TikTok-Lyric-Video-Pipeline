@@ -6,7 +6,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 // its own settings in localStorage and never uploads media.
 const ABOUT_URL = "https://lyric-audio-visualizer.vercel.app/about";
 // Versioned so browsers don't reuse a cached copy served with the old X-Frame-Options: DENY.
-const VISUALIZER_SRC = "/visualizer/index.html?v=5";
+const VISUALIZER_SRC = "/visualizer/index.html?v=6";
 
 function connectAboutLink(event) {
   const readMore = event.currentTarget.contentDocument?.querySelector("#infoPanel a");
@@ -23,7 +23,8 @@ export default function VisualizerPage() {
       <iframe
         src={VISUALIZER_SRC}
         title="VISUALICER lyric and audio visualizer"
-        allow="autoplay"
+        allow="autoplay; fullscreen"
+        allowFullScreen
         onLoad={connectAboutLink}
         className="min-h-[calc(100dvh-8.5rem)] w-full flex-1 border-0 md:min-h-screen"
       />
